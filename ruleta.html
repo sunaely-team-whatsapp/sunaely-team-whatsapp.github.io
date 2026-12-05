@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruleta · Sunaely Team</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+.wrap{max-width:980px} header.top{margin-bottom:26px}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.wheel{position:relative;max-width:480px;margin:auto;aspect-ratio:1}
+.wheel canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 18px #a665283b)}
+.pointer{position:absolute;top:-2%;left:50%;transform:translateX(-50%);width:10%;height:14%;background:#356e8e;clip-path:polygon(0 0,100% 0,50% 100%)}
+.spin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border:3px solid #fff3c9;border-radius:50%;background:#ffd477;color:#4b290d;font:bold clamp(14px,4vw,25px) Georgia,serif;box-shadow:0 2px 12px #7340148a;cursor:pointer}
+.spin:disabled{opacity:.64;cursor:default}
+.result{display:block;text-align:center;padding:12px;margin:12px 0 0;border-radius:14px;background:var(--paper);border:1px solid var(--border);font-weight:bold;overflow-wrap:anywhere;min-height:50px}
+.controls{display:grid;gap:12px}.controls h2{margin:0}.controls textarea{font:inherit;width:100%;min-height:150px;padding:8px;resize:vertical;color:var(--ink);border:1px solid var(--border);border-radius:8px;background:#fff9e7}
+.actions,.history-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.history-head{justify-content:space-between}
+.small-btn{border:1px solid #a37942;border-radius:8px;background:#fff9e7;color:#4b290d;padding:8px 11px;font:inherit;cursor:pointer}
+.small-btn:disabled{opacity:.64;cursor:default}
+:focus-visible{outline:2px solid #356e8e;outline-offset:3px}
+#options-info,.hint{color:var(--ink-soft);margin:0}
+#history{max-height:160px;overflow:auto;overflow-wrap:anywhere;margin:0}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.wrap{padding:24px 16px 48px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back-link" href="index.html">← Volver a Sunaely</a>
+<header class="top"><div><div class="title-wrap"><h1>Ruleta</h1></div><p class="subtitle">Añade una opción por línea. La lista y el historial se guardan solo en este navegador.</p></div></header>
+<div class="layout">
+  <div>
+    <div class="wheel">
+      <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
+      <span class="pointer" aria-hidden="true"></span>
+      <button class="spin" id="spin" type="button" disabled>Girar</button>
+    </div>
+    <output id="result" class="result" aria-live="polite">Añade al menos dos opciones para girar.</output>
+  </div>
+  <section class="panel controls" aria-labelledby="options-title">
+    <h2 id="options-title"><label for="options">Opciones</label></h2>
+    <p id="options-info"></p>
+    <textarea id="options" maxlength="16000" aria-describedby="options-info" placeholder="Opción A&#10;Opción B"></textarea>
+    <div class="actions">
+      <button class="small-btn" id="shuffle" type="button">Mezclar</button>
+      <button class="small-btn" id="sample" type="button">Ejemplo</button>
+      <button class="small-btn" id="clear" type="button">Vaciar lista</button>
+    </div>
+    <label><input id="remove-picked" type="checkbox"> Quitar de la ruleta a quien salga</label>
+    <div class="history-head"><b>Han salido</b><button class="small-btn" id="clear-history" type="button">Borrar historial</button></div>
+    <p class="hint" id="empty-history">Todavía no ha salido ninguna opción.</p>
+    <ol id="history"></ol>
+  </section>
+</div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const input = $('options'), remove = $('remove-picked'), spin = $('spin'), result = $('result');
+  const cv = $('wheel'), ctx = cv.getContext('2d'), full = 2 * Math.PI, r = 378, key = 'sunaely_ruleta_v1';
+  const colors = ['#a44816','#346381','#8b5631','#70462e','#446757','#744455'];
+  const idle = 'Añade al menos dos opciones para girar.';
+  let history = [], busy = false, rotation = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+    input.value = typeof saved.options === 'string' ? saved.options.slice(0,16000) : '';
+    remove.checked = saved.remove === true;
+    history = Array.isArray(saved.history) ? saved.history.filter(x => typeof x === 'string').slice(-50) : [];
+  } catch {}
+  const read = () => input.value.split(/\r?\n/).flatMap((raw,line) => raw.trim() ? [{text:raw.trim(),line}] : []);
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify({options:input.value,remove:remove.checked,history})); } catch {}
+  }
+  function draw(items) {
+    if (!ctx) return;
+    ctx.clearRect(0,0,800,800);
+    ctx.save(); ctx.translate(400,400);
+    ctx.beginPath(); ctx.arc(0,0,398,0,full); ctx.fillStyle = '#e5a945'; ctx.fill();
+    if (!items.length) {
+      ctx.beginPath(); ctx.arc(0,0,r,0,full); ctx.fillStyle = '#ffefc4'; ctx.fill();
+    }
+    const step = full / items.length;
+    items.forEach((item,i) => {
+      const start = rotation - Math.PI / 2 + i * step;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,start,start+step); ctx.closePath();
+      ctx.fillStyle = colors[items.length > 1 && i === items.length-1 && i%colors.length===0 ? 2 : i%colors.length]; ctx.fill();
+      ctx.strokeStyle = '#ffe5a7'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.rotate(start+step/2); ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillStyle='#fff9e8'; ctx.font='bold '+Math.max(14,Math.min(38,900/items.length))+'px Georgia';
+      const text = [...item.text.slice(0,120)];
+      while (text.length > 1 && ctx.measureText(text.join('')+'…').width > 250) text.pop();
+      ctx.fillText(text.join('') + (text.join('') === item.text ? '' : '…'),r-34,0); ctx.restore();
+    });
+    ctx.restore();
+  }
+  function render() {
+    const items = read(), count = items.length;
+    $('options-info').textContent = count + (count === 1 ? ' opción' : ' opciones') + (count > 60 ? ' · Giran las primeras 60.' : ' · Máximo 60 por giro.');
+    spin.disabled = busy || count < 2;
+    input.readOnly = busy;
+    for (const id of ['sample','clear','shuffle','remove-picked']) $(id).disabled = busy;
+    $('clear-history').disabled = busy || !history.length;
+    $('empty-history').hidden = history.length > 0;
+    $('history').replaceChildren(...history.map(text => {
+      const li = document.createElement('li'); li.textContent = text; return li;
+    }));
+    draw(items.slice(0,60));
+  }
+  spin.onclick = () => {
+    const items = read().slice(0,60);
+    if (busy || items.length < 2) return;
+    const i = Math.floor(Math.random()*items.length), pick = items[i], start = rotation % full;
+    const finish = -(i+.5)*full/items.length-4*full;
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2100;
+    busy = true; result.textContent = 'Girando…'; render();
+    let began;
+    function frame(time) {
+      began ??= time;
+      const t = duration ? Math.min((time-began)/duration,1) : 1;
+      rotation = start+(finish-start)*(1-(1-t)**4);
+      if (t < 1) { draw(items); requestAnimationFrame(frame); return; }
+      history = [...history,pick.text].slice(-50);
+      if (remove.checked) {
+        const lines=input.value.split(/\r?\n/);
+        lines.splice(pick.line,1);
+        input.value=lines.join('\n'); rotation=0;
+      }
+      busy=false; result.textContent='Ha salido: '+pick.text; save(); render(); spin.focus();
+    }
+    requestAnimationFrame(frame);
+  };
+  function changed() {
+    rotation=0; result.textContent=read().length>=2 ? 'Pulsa Girar para elegir.' : idle;
+    save(); render();
+  }
+  input.addEventListener('input',changed);
+  remove.onchange=save;
+  $('sample').onclick=()=>{input.value='Paseo\nCine\nJuegos\nMúsica';changed();};
+  $('clear').onclick=()=>{input.value='';changed();};
+  $('shuffle').onclick=()=>{
+    const items=read().map(x=>x.text);
+    for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+    input.value=items.join('\n');changed();
+  };
+  $('clear-history').onclick=()=>{history=[];save();render();};
+  if(read().length>=2) result.textContent='Pulsa Girar para elegir.';
+  render();
+})();
+</script>
+</body>
+</html>

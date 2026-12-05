@@ -29,8 +29,18 @@
 <link rel="preload" as="image" href="nubes-medias.webp?v=6" type="image/webp" fetchpriority="high">
 <link rel="preload" as="image" href="rayos.webp?v=6" type="image/webp">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="sunrise.css?v=7">
-<script src="sunrise.js?v=7" defer></script>
+<script>
+  // El amanecer solo se reproduce una vez por pestaña. Sin almacenamiento, muestra el día.
+  try {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !sessionStorage.getItem('sunaely-sunrise-seen')) {
+      sessionStorage.setItem('sunaely-sunrise-seen', '1');
+      document.documentElement.classList.add('sunrise-intro');
+    }
+  } catch (_) {}
+</script>
+<link rel="stylesheet" href="sunrise.css?v=8">
+<script src="sunrise.js?v=8" defer></script>
 <style>
   /* ---- Reglas del team (botón de info + ventana) ---- */
   .rules-btn{ display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; margin-left:8px; padding:0; vertical-align:middle; border-radius:50%; border:1px solid var(--gold-dim); background:rgba(230,140,20,.08); color:var(--gold); cursor:pointer; transition:background .15s, border-color .15s, color .15s, box-shadow .15s; }
@@ -204,7 +214,6 @@
   const auth = getAuth(app);
   const $ = (id) => document.getElementById(id);
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function escapeHtml(str){
     return String(str ?? '').replace(/[&<>"']/g, (m) => ({
@@ -249,7 +258,6 @@
   let overrides = {};         // { 'archivo.html': { private: true/false } }
   let isAdmin = false;
 
-  let hasRevealed = false;
 
   function renderNav(){
     if (discoveredFiles === null){
@@ -269,13 +277,9 @@
     const visible = pages.filter(p => !p.private || isAdmin);
 
     navGrid.innerHTML = '';
-    visible.forEach((p, i) => {
+    visible.forEach(p => {
       const wrap = document.createElement('div');
       wrap.className = 'nav-card-wrap';
-      if (!hasRevealed && !prefersReducedMotion){
-        wrap.classList.add('reveal');
-        wrap.style.setProperty('--card-delay', (1.6 + i * 0.12) + 's');
-      }
 
       const a = document.createElement('a');
       a.className = 'nav-card' + (p.private ? ' is-private' : '');
@@ -301,7 +305,6 @@
 
       navGrid.appendChild(wrap);
     });
-    hasRevealed = true;
   }
 
   discoverHtmlFiles()

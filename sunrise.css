@@ -1,18 +1,18 @@
 /* Efectos de amanecer: solo los usa la portada (index.html). */
   .sky{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
   /* Velo de noche que se disipa al amanecer */
-  .night-veil{ position:absolute; inset:0; background:linear-gradient(180deg,#05060f 0%,#140b22 55%,#26122e 100%); animation:nightLift 6.5s cubic-bezier(.4,0,.2,1) .4s forwards; }
+  .night-veil{ position:absolute; inset:0; background:linear-gradient(180deg,#05060f 0%,#140b22 55%,#26122e 100%); display:none; }
   @keyframes nightLift{ to{ opacity:0; } }
   .dawn-glow{ position:absolute; left:50%; top:-10%; width:160vmax; height:90vmax; transform:translateX(-50%);
     background:radial-gradient(ellipse at 50% 18%, rgba(255,205,70,.38), rgba(255,160,60,.14) 38%, transparent 66%);
-    opacity:0; animation:glowIn 5s ease-out 1.2s forwards; }
-  @keyframes glowIn{ to{ opacity:1; } }
+    opacity:1; }
+  @keyframes glowIn{ from{ opacity:0; } to{ opacity:1; } }
   @keyframes glowBreath{ 0%,100%{ opacity:1; } 50%{ opacity:.72; } }
 
-  .stars{ position:absolute; inset:0; animation:starsFade 5s ease-in 1.2s forwards; }
+  .stars{ position:absolute; inset:0; display:none; }
   .star{ position:absolute; border-radius:50%; background:#fff; animation:twinkle var(--dur,3s) ease-in-out infinite; animation-delay:var(--delay,0s); }
   @keyframes twinkle{ 0%,100%{ opacity:var(--o-min,.25); transform:scale(1); } 50%{ opacity:var(--o-max,.95); transform:scale(1.4); } }
-  @keyframes starsFade{ to{ opacity:0; } }
+  @keyframes starsFade{ from{ opacity:1; } to{ opacity:0; } }
 
   /* =====================  SUNAELY · AMANECER REALISTA  ===================== */
 
@@ -20,29 +20,27 @@
   .hero::after{ content:""; display:block; position:absolute; left:0; right:0; bottom:0; height:64px; z-index:19; background:linear-gradient(180deg,transparent,var(--bg)); pointer-events:none; }
   .hero-sky{ position:absolute; inset:0; z-index:0;
     background:linear-gradient(180deg,#4a9fe0 0%,#78bdf0 20%,#b9e0f6 38%,#fff0b0 55%,#ffd75a 68%,#ffb52e 80%,#ff8f1f 92%); }
-  .hero-night{ position:absolute; inset:0; z-index:20; background:linear-gradient(180deg,rgba(3,4,12,.97),rgba(18,10,32,.92) 65%,rgba(38,18,46,.88)); animation:nightLift 6.5s cubic-bezier(.4,0,.2,1) .4s forwards; }
+  .hero-night{ position:absolute; inset:0; z-index:20; background:linear-gradient(180deg,rgba(3,4,12,.97),rgba(18,10,32,.92) 65%,rgba(38,18,46,.88)); display:none; }
   .hero .stars{ z-index:21; inset:0 0 35% 0; }
-  @keyframes fadeIn{ to{ opacity:var(--o,1); } }
+  @keyframes fadeIn{ from{ opacity:0; } to{ opacity:var(--o,1); } }
   @keyframes breathe{ 0%,100%{ opacity:var(--o,1); } 50%{ opacity:calc(var(--o,1)*.78); } }
 
   .sun-wrap{ position:absolute; left:50%; top:300px; width:0; height:0; z-index:1; }
   .sun-wrap > *{ position:absolute; pointer-events:none; }
-  .bloom{ left:-700px; top:-700px; width:1400px; height:1400px; border-radius:50%; opacity:0; --o:1;
-    background:radial-gradient(circle,rgba(255,214,150,.38) 0,rgba(255,170,60,.34) 9%,rgba(255,120,90,.18) 27%,transparent 55%);
-    animation:fadeIn 4s ease-out 1.2s forwards; }
-  .band{ left:-950px; top:-110px; width:1900px; height:220px; opacity:0; --o:.9;
-    background:radial-gradient(ellipse at center,rgba(255,170,50,.55),transparent 68%); animation:fadeIn 4s ease-out 1.5s forwards; }
-  .rays{ left:-800px; top:-800px; width:1600px; height:800px; opacity:0; --o:1; animation:fadeIn 4s ease 3s forwards, breathe 14s ease-in-out 7s infinite; }
+  .bloom{ left:-700px; top:-700px; width:1400px; height:1400px; border-radius:50%; opacity:1; --o:1;
+    background:radial-gradient(circle,rgba(255,214,150,.38) 0,rgba(255,170,60,.34) 9%,rgba(255,120,90,.18) 27%,transparent 55%); }
+  .band{ left:-950px; top:-110px; width:1900px; height:220px; opacity:.9; --o:.9;
+    background:radial-gradient(ellipse at center,rgba(255,170,50,.55),transparent 68%); }
+  .rays{ left:-800px; top:-800px; width:1600px; height:800px; opacity:1; --o:1; animation:breathe 14s ease-in-out infinite; }
   .sun{ left:-46px; top:-46px; width:92px; height:92px; border-radius:50%;
     background:radial-gradient(circle,#fffff6 0%,#fff4c8 45%,#ffe08a 78%,#ffc060 100%);
-    box-shadow:0 0 30px 10px rgba(255,226,160,.9),0 0 90px 40px rgba(255,170,90,.55),0 0 200px 90px rgba(255,110,80,.3);
-    animation:sunRise 5.2s cubic-bezier(.2,.7,.2,1) .4s both; }
+    box-shadow:0 0 30px 10px rgba(255,226,160,.9),0 0 90px 40px rgba(255,170,90,.55),0 0 200px 90px rgba(255,110,80,.3); }
   @keyframes sunRise{ from{ transform:translateY(135px) scale(1.12); filter:saturate(1.7) hue-rotate(-14deg) brightness(.7); } to{ transform:none; filter:none; } }
   .flash{ left:-380px; top:-380px; width:760px; height:760px; border-radius:50%; opacity:0;
-    background:radial-gradient(circle,rgba(255,250,225,.95),rgba(255,210,140,.4) 30%,transparent 62%); animation:crest 2.6s ease-out 2.3s forwards; }
+    background:radial-gradient(circle,rgba(255,250,225,.95),rgba(255,210,140,.4) 30%,transparent 62%); display:none; }
   @keyframes crest{ 0%{ opacity:0; transform:scale(.3); } 25%{ opacity:.85; } 100%{ opacity:0; transform:scale(1.5); } }
-  .streak{ left:-520px; top:-2px; width:1040px; height:4px; opacity:0; --o:.8;
-    background:linear-gradient(90deg,transparent,rgba(255,236,190,.9) 50%,transparent); animation:fadeIn 3s ease 3s forwards; }
+  .streak{ left:-520px; top:-2px; width:1040px; height:4px; opacity:.8; --o:.8;
+    background:linear-gradient(90deg,transparent,rgba(255,236,190,.9) 50%,transparent); }
 
   /* Nubes: ruido fractal iluminado desde el sol (filtros SVG) */
   .cl{ display:block; position:absolute; left:-10%; width:120%; z-index:3; pointer-events:none; opacity:var(--o,.9); will-change:transform;
@@ -72,15 +70,11 @@
 
   /* ---------- Título y tarjetas ---------- */
   .page-index .title-wrap{ overflow:visible; }
-  .page-index .title-wrap h1 .letter{ display:inline-block; opacity:0; transform:translateY(18px) scale(.85);
-    animation:letterRise .7s cubic-bezier(.2,.9,.3,1.1) forwards; animation-delay:calc(2.7s + var(--i,0)*.05s); }
+  .page-index .title-wrap h1 .letter{ display:inline-block; }
   @keyframes letterRise{ 0%{ opacity:0; transform:translateY(18px) scale(.85); } 60%{ opacity:1; } 100%{ opacity:1; transform:none; } }
   .page-index h1{ background:linear-gradient(100deg,#f5a000 0%,#e8780c 55%,#d4560a 100%); -webkit-background-clip:text; background-clip:text; }
   .page-index .title-wrap h1 .letter{ -webkit-text-fill-color:transparent; color:transparent; background:inherit; -webkit-background-clip:text; background-clip:text; }
-  .page-index .subtitle{ opacity:0; animation:heroRise .9s ease-out 3.6s forwards; }
   @keyframes heroRise{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
-  .page-index .nav-card-wrap.reveal{ opacity:0; animation:cardRise .7s ease-out forwards; animation-delay:var(--card-delay,0s); }
-  @keyframes cardRise{ from{ opacity:0; transform:translateY(20px) scale(.97); } to{ opacity:1; transform:none; } }
   /* Brillo cálido que sigue al cursor sobre las tarjetas */
   .nav-card{ position:relative; overflow:hidden; }
   .nav-card::before{ content:''; position:absolute; inset:0; background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,200,110,.22),transparent 60%); opacity:0; transition:opacity .25s; pointer-events:none; }
@@ -89,7 +83,7 @@
   @media (prefers-reduced-motion: reduce){
     .star,.bird,.mote,.cl,.fog,.rays,.bloom,.dawn-glow,.grain,.rip,.gl,.refl{ animation:none !important; } .rip{ opacity:.5; }
     .hero-night,.night-veil,.flash{ display:none; }
-    .sun{ animation:none !important; } .bloom,.band,.rays,.streak,.dawn-glow,.page-index .title-wrap h1 .letter,.page-index .subtitle,.page-index .nav-card-wrap.reveal{ animation:none !important; opacity:1 !important; transform:none !important; filter:none !important; }
+    .sun{ animation:none !important; } .bloom,.band,.rays,.streak,.dawn-glow,.page-index .title-wrap h1 .letter,.page-index .subtitle{ animation:none !important; opacity:1 !important; transform:none !important; filter:none !important; }
     .hero .stars{ opacity:.3; }
   }
 
@@ -101,10 +95,20 @@
   /* Brillo del título: recorre solo las letras (sin caja alrededor) */
   .page-index .title-wrap h1 .letter{
     background:linear-gradient(100deg,#f5a000 0%,#e8780c 16%,#d4560a 33%,#fff1b0 50%,#f5a000 66.6%,#e8780c 83%,#d4560a 100%);
-    background-size:300% 100%; background-position:100% 0; -webkit-background-clip:text; background-clip:text;
-    animation:letterRise .7s cubic-bezier(.2,.9,.3,1.1) forwards, letterShine 1.4s ease-out forwards;
-    animation-delay:calc(2.7s + var(--i,0)*.05s), calc(3.4s + var(--i,0)*.07s); }
+    background-size:300% 100%; background-position:0 0; -webkit-background-clip:text; background-clip:text; }
   @keyframes letterShine{ from{ background-position:100% 0; } to{ background-position:0 0; } }
 
-  /* Mientras dura el amanecer, el título no reacciona al cursor (el brillo de hover se veía sin letras) */
-  html:not(.intro-done) .page-index .title-wrap, html:not(.intro-done) .title-wrap{ pointer-events:none; }
+  /* El aspecto final es el predeterminado; la primera visita añade una transición breve. */
+  @media (prefers-reduced-motion: no-preference){
+    .sunrise-intro :is(.hero-night,.night-veil){ display:block; animation:nightLift 1.55s cubic-bezier(.4,0,.2,1) .1s both; }
+    .sunrise-intro .stars{ display:block; animation:starsFade 1.05s ease-in .25s both; }
+    .sunrise-intro .dawn-glow{ animation:glowIn 1.15s ease-out .15s both; }
+    .sunrise-intro .sun{ animation:sunRise 1.35s cubic-bezier(.2,.7,.2,1) .1s both; }
+    .sunrise-intro :is(.bloom,.band,.rays,.streak){ animation:fadeIn 1.15s ease-out .25s both; }
+    .sunrise-intro .flash{ display:block; animation:crest .85s ease-out .45s both; }
+    .sunrise-intro .page-index .title-wrap h1 .letter{
+      animation:letterRise .42s cubic-bezier(.2,.9,.3,1.1) both, letterShine .65s ease-out both;
+      animation-delay:calc(.12s + var(--i,0)*.024s), calc(.36s + var(--i,0)*.024s);
+    }
+    .sunrise-intro .page-index .subtitle{ animation:heroRise .4s ease-out .3s both; }
+  }

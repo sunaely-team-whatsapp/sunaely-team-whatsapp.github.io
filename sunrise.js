@@ -6,6 +6,8 @@
   // ---------- Efectos del amanecer ----------
   const rnd = (a, b) => a + Math.random() * (b - a);
   const hero = $('hero');
+  const root = document.documentElement;
+  const intro = root.classList.contains('sunrise-intro');
 
   // Polen / polvo en suspensión
   if (!prefersReducedMotion){
@@ -19,8 +21,8 @@
     layer.appendChild(f);
   }
 
-  // Estrellas de la noche
-  (function(){
+  // Estrellas de la noche, solo durante la intro.
+  if (intro){
     const layer = $('starsLayer'), n = innerWidth < 768 ? 24 : 50, f = document.createDocumentFragment();
     for (let i = 0; i < n; i++){
       const s = document.createElement('span'); s.className = 'star'; const z = rnd(.7, 2.2).toFixed(2);
@@ -29,7 +31,7 @@
       s.style.setProperty('--o-min', rnd(.15,.35).toFixed(2)); s.style.setProperty('--o-max', rnd(.7,1).toFixed(2)); f.appendChild(s);
     }
     layer.appendChild(f);
-  })();
+  }
 
 
   // Cordilleras generadas con desplazamiento del punto medio + luz de borde hacia el sol
@@ -54,14 +56,21 @@
 
 
 
-  // Título letra a letra
-  (function(){
+  // Título letra a letra, solo para el primer amanecer.
+  if (intro){
     const el = $('heroTitle'), text = el.textContent; el.textContent = '';
     [...text].forEach((ch, i) => { const s = document.createElement('span'); s.className = 'letter'; s.style.setProperty('--i', i); s.textContent = ch === ' ' ? '\u00A0' : ch; el.appendChild(s); });
-  })();
+  }
 
-  // Apagar lo que ya terminó (menos trabajo para el navegador)
-  setTimeout(() => { ['.hero-night','.night-veil','.flash','.stars'].forEach(s => document.querySelectorAll(s).forEach(e => e.remove())); }, 8000);
+  function finishIntro(){
+    root.classList.remove('sunrise-intro');
+    document.querySelectorAll('.hero-night,.night-veil,.flash,.stars').forEach(e => e.remove());
+  }
+  if (intro){
+    // No reanuda una intro interrumpida si el navegador restaura la página al volver.
+    window.addEventListener('pagehide', finishIntro, { once:true });
+    setTimeout(finishIntro, 1850);
+  } else finishIntro();
 
   // Paralaje por capas (ratón + scroll) y brillo de las tarjetas
   if (!prefersReducedMotion){
@@ -76,6 +85,4 @@
     });
   }
 
-  // El título solo reacciona al cursor cuando termina la animación de entrada (~5,6 s)
-  setTimeout(() => document.documentElement.classList.add('intro-done'), prefersReducedMotion ? 0 : 6000);
 })();
