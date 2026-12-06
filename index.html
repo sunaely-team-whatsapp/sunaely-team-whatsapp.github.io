@@ -186,7 +186,18 @@
 (function(){
   var d = document.getElementById('rulesDialog'), b = document.getElementById('rulesBtn');
   if (!d || !b) return;
-  b.addEventListener('click', function(){ if (d.showModal) d.showModal(); else d.setAttribute('open', ''); d.querySelector('.rules-body').scrollTop = 0; });
+  function openRules(){
+    if (d.open) return;
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    d.querySelector('.rules-body').scrollTop = 0;
+  }
+  b.addEventListener('click', openRules);
+  function openLinkedRules(){ if (location.hash === '#reglas') openRules(); }
+  window.addEventListener('hashchange', openLinkedRules);
+  openLinkedRules();
+  d.addEventListener('close', function(){
+    if (location.hash === '#reglas') history.replaceState(null, '', location.pathname + location.search);
+  });
   document.getElementById('rulesClose').addEventListener('click', function(){ d.close(); });
   d.addEventListener('click', function(e){ if (e.target === d) d.close(); }); // clic fuera = cerrar
 })();
@@ -225,6 +236,7 @@
   const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.8 21.8 0 0 1 5.06-6.06M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
 
   function guessTitle(filename){
+    if (filename === "lobby.html") return "Bienvenida";
     const base = filename.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ');
     return base.replace(/\b\w/g, c => c.toUpperCase());
   }
@@ -259,6 +271,10 @@
   let isAdmin = false;
 
 
+  function descriptionFor(filename){
+    return filename === 'lobby.html' ? 'Primeros pasos para conocer Sunaely y sus normas.' : filename;
+  }
+
   function renderNav(){
     if (discoveredFiles === null){
       navGrid.innerHTML = '<p class="nav-empty-admin">Buscando páginas…</p>';
@@ -284,7 +300,7 @@
       const a = document.createElement('a');
       a.className = 'nav-card' + (p.private ? ' is-private' : '');
       a.href = p.filename;
-      a.innerHTML = `<div class="nav-title">${escapeHtml(p.title)}</div><p class="nav-desc">${escapeHtml(p.filename)}</p>`;
+      a.innerHTML = `<div class="nav-title">${escapeHtml(p.title)}</div><p class="nav-desc">${escapeHtml(descriptionFor(p.filename))}</p>`;
       wrap.appendChild(a);
 
       if (isAdmin){
@@ -309,7 +325,7 @@
 
   discoverHtmlFiles()
     .then(files => { discoveredFiles = files; renderNav(); })
-    .catch(() => { discoveredFiles = ['lista.html']; renderNav(); });
+    .catch(() => { discoveredFiles = ['lobby.html', 'lista.html']; renderNav(); });
 
   onSnapshot(collection(db, 'paginas'), (snap) => {
     overrides = {};
